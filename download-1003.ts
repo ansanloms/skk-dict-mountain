@@ -5,7 +5,7 @@
 import { ensureDir } from "@std/fs/ensure-dir";
 
 const SOURCE_URL =
-  "https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260130.zip";
+  "https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.zip";
 const DIST_DIR = new URL("./dist/", import.meta.url);
 const DEST = new URL("1003zan.zip", DIST_DIR);
 
