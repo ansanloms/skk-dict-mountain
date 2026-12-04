@@ -7,7 +7,7 @@
  * - 山名の（）＜＞を分解して親子構造にする
  */
 
-import { ensureDir } from "@std/fs/ensure-dir";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import JSZip from "jszip";
 
 const ZIP_PATH = new URL("./dist/1003zan.zip", import.meta.url);
@@ -142,9 +142,7 @@ function splitPrefectures(s: string | undefined): string[] | undefined {
 
 async function extractGeoJson(zipData: Uint8Array): Promise<SourceGeoJson> {
   const zip = await JSZip.loadAsync(zipData);
-  const entry = Object.values(zip.files).find((f) =>
-    f.name.endsWith(".geojson")
-  );
+  const entry = Object.values(zip.files).find((f) => f.name.endsWith(".geojson"));
   if (!entry) {
     throw new Error("GeoJSON file not found in ZIP");
   }
@@ -154,17 +152,14 @@ async function extractGeoJson(zipData: Uint8Array): Promise<SourceGeoJson> {
 
 async function main() {
   console.log(`Reading ${ZIP_PATH.pathname} ...`);
-  const zipData = await Deno.readFile(ZIP_PATH);
+  const zipData = await readFile(ZIP_PATH);
   const source = await extractGeoJson(zipData);
 
   console.log(`Source features: ${source.features.length}`);
 
   // 1. 全エントリを parseEntry で解析
   const parsed = source.features.map((f) =>
-    parseEntry(
-      f.properties["山名＜山頂名＞"],
-      f.properties["山名よみ＜山頂名よみ＞"],
-    )
+    parseEntry(f.properties["山名＜山頂名＞"], f.properties["山名よみ＜山頂名よみ＞"]),
   );
 
   // 2. ＜＞を持つエントリから親名を収集し、親 Feature の情報を集める
@@ -336,15 +331,14 @@ async function main() {
   };
 
   const outDir = new URL(".", OUT_PATH);
-  await ensureDir(outDir);
-  await Deno.writeTextFile(OUT_PATH, JSON.stringify(output, null, 2) + "\n");
+  await mkdir(outDir, { recursive: true });
+  await writeFile(OUT_PATH, JSON.stringify(output, null, 2) + "\n");
 
   // 統計
   const parents = features.filter(
     (f) =>
-      f.properties.parent === undefined && features.some(
-        (c) => c.properties.parent === f.properties.name,
-      ),
+      f.properties.parent === undefined &&
+      features.some((c) => c.properties.parent === f.properties.name),
   );
   const children = features.filter((f) => f.properties.parent !== undefined);
   const standalone = features.length - parents.length - children.length;

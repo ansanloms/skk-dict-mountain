@@ -17,26 +17,26 @@ data/           変換済み GeoJSON（git 管理外）
 ## タスク
 
 ```sh
-deno task build                      # download → GeoJSON 変換 → SKK 辞書生成
-deno task download                   # 全データソースを dist/ にダウンロード
-deno task download:1003              # 1003山 ZIP をダウンロード
-deno task download:gazetteer         # 地名集日本 PDF をダウンロード
-deno task convert-geojson            # 全 GeoJSON 変換
-deno task convert-geojson:1003       # 1003山 → data/1003.geojson
-deno task convert-geojson:gazetteer  # 地名集日本 → data/gazetteer.geojson
-deno task convert-skk-dict           # GeoJSON → SKK 辞書 (data/SKK-JISYO.mountain)
-deno task lint                       # lint + fmt check
-deno task fix                        # lint fix + fmt
-deno task check                      # 型チェック
-deno task test                       # テスト実行
+npm run build                      # download → GeoJSON 変換 → SKK 辞書生成
+npm run download                   # 全データソースを dist/ にダウンロード
+npm run download:1003              # 1003山 ZIP をダウンロード
+npm run download:gazetteer         # 地名集日本 PDF をダウンロード
+npm run convert-geojson            # 全 GeoJSON 変換
+npm run convert-geojson:1003       # 1003山 → data/1003.geojson
+npm run convert-geojson:gazetteer  # 地名集日本 → data/gazetteer.geojson
+npm run convert-skk-dict           # GeoJSON → SKK 辞書 (data/SKK-JISYO.mountain)
+npm run lint                       # lint + fmt check
+npm run fix                        # lint fix + fmt
+npm run check                      # 型チェック
+npm run test                       # テスト実行
 ```
 
 ## 開発フロー
 
-1. `deno task download` でデータ取得
-2. `deno task convert-geojson` で GeoJSON 変換
-3. `deno task convert-skk-dict` で SKK 辞書生成
-4. `deno task test` でテスト
+1. `npm run download` でデータ取得
+2. `npm run convert-geojson` で GeoJSON 変換
+3. `npm run convert-skk-dict` で SKK 辞書生成
+4. `npm run test` でテスト
 
 ## スクリプト構成
 
