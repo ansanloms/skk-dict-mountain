@@ -1,0 +1,32 @@
+{
+  "name": "skk-dict-mountain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run download && npm run convert-geojson && npm run convert-skk-dict",
+    "download": "npm run download:1003 && npm run download:gazetteer",
+    "download:1003": "node download-1003.ts",
+    "download:gazetteer": "node download-gazetteer.ts",
+    "convert-geojson": "npm run convert-geojson:1003 && npm run convert-geojson:gazetteer",
+    "convert-geojson:1003": "node convert-geojson-1003.ts",
+    "convert-geojson:gazetteer": "node convert-geojson-gazetteer.ts",
+    "convert-skk-dict": "node convert-skk-dict.ts",
+    "lint": "oxlint && oxfmt --check",
+    "fix": "oxlint --fix && oxfmt --write",
+    "check": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "mupdf": "^1.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

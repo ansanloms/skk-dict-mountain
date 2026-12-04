@@ -9,7 +9,7 @@
  */
 
 import * as mupdf from "mupdf";
-import { ensureDir } from "@std/fs/ensure-dir";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const PDF_PATH = new URL("./dist/gazetteer.pdf", import.meta.url);
 const OUT_PATH = new URL("./data/gazetteer.geojson", import.meta.url);
@@ -38,10 +38,7 @@ export interface GazetteerEntry {
  * U+30A1〜U+30F6 → U+3041〜U+3096 にシフト。
  */
 export function katakanaToHiragana(s: string): string {
-  return s.replace(
-    /[\u30A1-\u30F6]/g,
-    (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60),
-  );
+  return s.replace(/[\u30A1-\u30F6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
 }
 
 /**
@@ -103,7 +100,10 @@ export function parseDegreeMinute(s: string): number {
  *   連番, メッシュコード, 漢字名, かな, ローマ字, 緯度, 経度, Classification
  */
 export function parsePageText(text: string): GazetteerEntry[] {
-  const lines = text.split("\n").map((l) => l.trim()).filter((l) => l !== "");
+  const lines = text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l !== "");
   const entries: GazetteerEntry[] = [];
 
   let i = 0;
@@ -163,7 +163,7 @@ export function parsePageText(text: string): GazetteerEntry[] {
 
 async function main() {
   console.log(`Reading ${PDF_PATH.pathname} ...`);
-  const pdfData = await Deno.readFile(PDF_PATH);
+  const pdfData = await readFile(PDF_PATH);
   const doc = mupdf.Document.openDocument(pdfData, "application/pdf");
 
   const totalPages = doc.countPages();
@@ -205,8 +205,8 @@ async function main() {
   };
 
   const outDir = new URL(".", OUT_PATH);
-  await ensureDir(outDir);
-  await Deno.writeTextFile(OUT_PATH, JSON.stringify(output, null, 2) + "\n");
+  await mkdir(outDir, { recursive: true });
+  await writeFile(OUT_PATH, JSON.stringify(output, null, 2) + "\n");
 
   console.log(`Wrote ${features.length} features to ${OUT_PATH.pathname}`);
 }

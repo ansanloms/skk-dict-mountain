@@ -1,9 +1,10 @@
-import { assertEquals } from "@std/assert";
+import assert from "node:assert/strict";
+import { test } from "node:test";
 import { parseEntry } from "./convert-geojson-1003.ts";
 
-Deno.test("parseEntry: 装飾なしの山", () => {
+test("parseEntry: 装飾なしの山", () => {
   const result = parseEntry("富士山", "ふじさん");
-  assertEquals(result, {
+  assert.deepStrictEqual(result, {
     base: "富士山",
     baseReading: "ふじさん",
     aliases: [],
@@ -13,9 +14,9 @@ Deno.test("parseEntry: 装飾なしの山", () => {
   });
 });
 
-Deno.test("parseEntry: （）別称のみ", () => {
+test("parseEntry: （）別称のみ", () => {
   const result = parseEntry("利尻山（利尻富士）", "りしりざん（りしりふじ）");
-  assertEquals(result, {
+  assert.deepStrictEqual(result, {
     base: "利尻山",
     baseReading: "りしりざん",
     aliases: [{ name: "利尻富士", reading: "りしりふじ" }],
@@ -25,9 +26,9 @@ Deno.test("parseEntry: （）別称のみ", () => {
   });
 });
 
-Deno.test("parseEntry: ＜＞山頂名のみ", () => {
+test("parseEntry: ＜＞山頂名のみ", () => {
   const result = parseEntry("八甲田山＜大岳＞", "はっこうださん＜おおだけ＞");
-  assertEquals(result, {
+  assert.deepStrictEqual(result, {
     base: "八甲田山",
     baseReading: "はっこうださん",
     aliases: [],
@@ -37,12 +38,12 @@ Deno.test("parseEntry: ＜＞山頂名のみ", () => {
   });
 });
 
-Deno.test("parseEntry: （）＋＜＞の組み合わせ", () => {
+test("parseEntry: （）＋＜＞の組み合わせ", () => {
   const result = parseEntry(
     "大雪山（ヌタプカウシペ）＜旭岳＞",
     "たいせつざん（ぬたぷかうしぺ）＜あさひだけ＞",
   );
-  assertEquals(result, {
+  assert.deepStrictEqual(result, {
     base: "大雪山",
     baseReading: "たいせつざん",
     aliases: [{ name: "ヌタプカウシペ", reading: "ぬたぷかうしぺ" }],
@@ -52,12 +53,12 @@ Deno.test("parseEntry: （）＋＜＞の組み合わせ", () => {
   });
 });
 
-Deno.test("parseEntry: summit 内の alias（蔵王山＜不忘山（御前岳）＞）", () => {
+test("parseEntry: summit 内の alias（蔵王山＜不忘山（御前岳）＞）", () => {
   const result = parseEntry(
     "蔵王山＜不忘山（御前岳）＞",
     "ざおうざん（ざおうさん）＜ふぼうさん（おまえだけ）＞",
   );
-  assertEquals(result, {
+  assert.deepStrictEqual(result, {
     base: "蔵王山",
     baseReading: "ざおうざん",
     aliases: [{ name: "", reading: "ざおうさん" }],
@@ -67,12 +68,9 @@ Deno.test("parseEntry: summit 内の alias（蔵王山＜不忘山（御前岳�
   });
 });
 
-Deno.test("parseEntry: 読みだけに（）がある（蔵王山＜熊野岳＞）", () => {
-  const result = parseEntry(
-    "蔵王山＜熊野岳＞",
-    "ざおうざん（ざおうさん）＜くまのだけ＞",
-  );
-  assertEquals(result, {
+test("parseEntry: 読みだけに（）がある（蔵王山＜熊野岳＞）", () => {
+  const result = parseEntry("蔵王山＜熊野岳＞", "ざおうざん（ざおうさん）＜くまのだけ＞");
+  assert.deepStrictEqual(result, {
     base: "蔵王山",
     baseReading: "ざおうざん",
     aliases: [{ name: "", reading: "ざおうさん" }],
@@ -82,9 +80,9 @@ Deno.test("parseEntry: 読みだけに（）がある（蔵王山＜熊野岳＞
   });
 });
 
-Deno.test("parseEntry: 本体エントリ（＜＞なし、（）なし）", () => {
+test("parseEntry: 本体エントリ（＜＞なし、（）なし）", () => {
   const result = parseEntry("雌阿寒岳", "めあかんだけ");
-  assertEquals(result, {
+  assert.deepStrictEqual(result, {
     base: "雌阿寒岳",
     baseReading: "めあかんだけ",
     aliases: [],
@@ -94,12 +92,9 @@ Deno.test("parseEntry: 本体エントリ（＜＞なし、（）なし）", () 
   });
 });
 
-Deno.test("parseEntry: ＜＞の山頂エントリ", () => {
-  const result = parseEntry(
-    "雌阿寒岳＜阿寒富士＞",
-    "めあかんだけ＜あかんふじ＞",
-  );
-  assertEquals(result, {
+test("parseEntry: ＜＞の山頂エントリ", () => {
+  const result = parseEntry("雌阿寒岳＜阿寒富士＞", "めあかんだけ＜あかんふじ＞");
+  assert.deepStrictEqual(result, {
     base: "雌阿寒岳",
     baseReading: "めあかんだけ",
     aliases: [],

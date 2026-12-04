@@ -17,12 +17,13 @@
 
 ## 必要なもの
 
-- [Deno](https://deno.land/) v2 以降
+- [Node.js](https://nodejs.org/) 26 以降
 
 ## ビルド
 
 ```sh
-deno task build
+npm install
+npm run build
 ```
 
 これにより以下の処理が順に実行されます。
@@ -31,7 +32,7 @@ deno task build
 2. GeoJSON への変換 (`data/`)
 3. SKK 辞書の生成 (`data/SKK-JISYO.mountain`)
 
-個別に実行する場合は `deno task` で利用可能なタスク一覧を確認してください。
+個別に実行する場合は `npm run` で利用可能なタスク一覧を確認してください。
 
 ## 辞書の使い方
 
