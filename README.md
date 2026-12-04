@@ -38,6 +38,8 @@ npm run build
 
 [Releases](https://github.com/ansanloms/skk-dict-mountain/releases) から最新の `SKK-JISYO.mountain` をダウンロードし、SKK の辞書として追加してください。設定方法はお使いの SKK 実装のドキュメントを参照してください。
 
+リリースは GitHub Actions で毎週月曜 03:17 (JST) に自動実行され、前回のリリースから辞書に差分がある場合のみ公開されます。手動でも起動できます。リリースのタグ (`YYYYMMDD`) は実行時点の UTC の日付です。自動実行の場合は、日本時間の実行日より 1 日前の日付になります。
+
 ## データソースについて
 
 本辞書は以下の国土地理院コンテンツを加工して作成しています。

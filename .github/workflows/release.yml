@@ -2,19 +2,27 @@ name: Release
 
 on:
   workflow_dispatch:
+  schedule:
+    # 毎週月曜 03:17 JST
+    - cron: "17 18 * * 0"
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
@@ -27,19 +35,35 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # 最新リリースからアセットをダウンロード
-          if gh release download --pattern "SKK-JISYO.mountain" --dir /tmp/prev 2>/dev/null; then
-            if diff -q /tmp/prev/SKK-JISYO.mountain data/SKK-JISYO.mountain >/dev/null 2>&1; then
-              echo "changed=false" >> "$GITHUB_OUTPUT"
-              echo "No changes detected."
-            else
-              echo "changed=true" >> "$GITHUB_OUTPUT"
-              echo "Changes detected."
-            fi
-          else
+          # 最新リリースのタグを取得 (取得に失敗したら step を失敗させる)
+          tag="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')"
+          if [ -z "$tag" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "No previous release found."
+            exit 0
           fi
+
+          # 最新リリースからアセットをダウンロード (失敗したら step を失敗させる)
+          prev="$(mktemp -d)"
+          gh release download "$tag" --pattern "SKK-JISYO.mountain" --dir "$prev"
+
+          # 比較そのものに失敗したとき (終了コード 2 以上) は公開せず step を失敗させる
+          rc=0
+          diff -q "$prev/SKK-JISYO.mountain" data/SKK-JISYO.mountain >/dev/null || rc=$?
+          case "$rc" in
+            0)
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              echo "No changes detected."
+              ;;
+            1)
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              echo "Changes detected."
+              ;;
+            *)
+              echo "::error::diff failed with exit code $rc"
+              exit 1
+              ;;
+          esac
 
       - name: Create release
         if: steps.diff.outputs.changed == 'true'
