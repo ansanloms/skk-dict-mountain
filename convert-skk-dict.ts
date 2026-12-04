@@ -3,7 +3,7 @@
  * SKK 辞書ファイル data/SKK-JISYO.mountain を生成する。
  */
 
-import { ensureDir } from "@std/fs/ensure-dir";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const GEOJSON_1003 = new URL("./data/1003.geojson", import.meta.url);
 const GEOJSON_GAZETTEER = new URL("./data/gazetteer.geojson", import.meta.url);
@@ -90,18 +90,14 @@ export function addEntry(
   }
 
   // 完全一致（漢字 + annotation）の重複チェック
-  const exact = candidates.find(
-    (c) => c.kanji === kanji && c.annotation === annotation,
-  );
+  const exact = candidates.find((c) => c.kanji === kanji && c.annotation === annotation);
   if (exact) {
     return;
   }
 
   // annotation なしの場合、同一漢字で annotation ありが既にあればスキップ
   if (!annotation) {
-    const hasAnnotated = candidates.some(
-      (c) => c.kanji === kanji && c.annotation,
-    );
+    const hasAnnotated = candidates.some((c) => c.kanji === kanji && c.annotation);
     if (hasAnnotated) {
       return;
     }
@@ -109,9 +105,7 @@ export function addEntry(
 
   // annotation ありの場合、同一漢字で annotation なしのものがあれば除去
   if (annotation) {
-    const noAnnotIdx = candidates.findIndex(
-      (c) => c.kanji === kanji && !c.annotation,
-    );
+    const noAnnotIdx = candidates.findIndex((c) => c.kanji === kanji && !c.annotation);
     if (noAnnotIdx !== -1) {
       candidates.splice(noAnnotIdx, 1);
     }
@@ -123,23 +117,14 @@ export function addEntry(
 /**
  * SKK 辞書形式の行を生成する。
  */
-export function formatDictLine(
-  reading: string,
-  candidates: DictCandidate[],
-): string {
-  const entries = candidates.map((c) =>
-    c.annotation ? `${c.kanji};${c.annotation}` : c.kanji
-  );
+export function formatDictLine(reading: string, candidates: DictCandidate[]): string {
+  const entries = candidates.map((c) => (c.annotation ? `${c.kanji};${c.annotation}` : c.kanji));
   return `${reading} /${entries.join("/")}/`;
 }
 
 async function main() {
-  const data1003: FeatureCollection = JSON.parse(
-    await Deno.readTextFile(GEOJSON_1003),
-  );
-  const dataGazetteer: FeatureCollection = JSON.parse(
-    await Deno.readTextFile(GEOJSON_GAZETTEER),
-  );
+  const data1003: FeatureCollection = JSON.parse(await readFile(GEOJSON_1003, "utf8"));
+  const dataGazetteer: FeatureCollection = JSON.parse(await readFile(GEOJSON_GAZETTEER, "utf8"));
 
   console.log(`1003山: ${data1003.features.length} features`);
   console.log(`地名集日本: ${dataGazetteer.features.length} features`);
@@ -169,7 +154,9 @@ async function main() {
     const aliasAnnotationParts = [
       buildAnnotation(elevation, prefectures, undefined),
       `${name}の別名`,
-    ].filter(Boolean).join(" ");
+    ]
+      .filter(Boolean)
+      .join(" ");
     for (const a of aliases) {
       if (a.name && a.reading) {
         // 漢字も読みもある別名
@@ -185,7 +172,7 @@ async function main() {
 
   // 地名集日本（Mountain 系のみ、annotation なし）
   const gazetteerMountains = dataGazetteer.features.filter((f) =>
-    MOUNTAIN_CLASSIFICATIONS.has(f.properties.classification as string)
+    MOUNTAIN_CLASSIFICATIONS.has(f.properties.classification as string),
   );
   console.log(`地名集日本 (Mountain): ${gazetteerMountains.length} features`);
 
@@ -224,8 +211,8 @@ async function main() {
   lines.push(""); // 末尾改行
 
   const outDir = new URL(".", OUT_PATH);
-  await ensureDir(outDir);
-  await Deno.writeTextFile(OUT_PATH, lines.join("\n"));
+  await mkdir(outDir, { recursive: true });
+  await writeFile(OUT_PATH, lines.join("\n"));
 
   // 統計
   let totalCandidates = 0;
@@ -233,9 +220,7 @@ async function main() {
     totalCandidates += candidates.length;
   }
 
-  console.log(
-    `Output: ${sortedKeys.length} readings, ${totalCandidates} candidates`,
-  );
+  console.log(`Output: ${sortedKeys.length} readings, ${totalCandidates} candidates`);
   console.log(`Wrote to ${OUT_PATH.pathname}`);
 }
 
