@@ -49,3 +49,7 @@ npm run test                       # テスト実行
 ## テスト
 
 テストファイルは `*.test.ts`。パースロジックの純粋関数テストのみで、ネットワークや外部ファイルに依存しない。
+
+PR と main への push では GitHub Actions の CI (`ci.yml`) が型チェック・lint・テストを実行する。リリース (`release.yml`) は毎週自動実行され、手動でも起動できる。
+
+公開リポジトリでは、60 日間リポジトリに動きが無いと schedule の workflow が自動で無効になる。無効になったら、schedule を持つ workflow (`release.yml` と `verify-lockfile.yml`) をそれぞれ Actions タブの Enable workflow か `gh workflow enable <ファイル名>` で再び有効にする。

@@ -17,14 +17,14 @@
     "test": "node --test"
   },
   "dependencies": {
-    "jszip": "^3.10.1",
-    "mupdf": "^1.27.0"
+    "jszip": "3.10.1",
+    "mupdf": "1.27.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
-    "typescript": "^7.0.2"
+    "@types/node": "26.6.11",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2"
   },
   "engines": {
     "node": ">=26"
