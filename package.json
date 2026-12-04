@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "jszip": "3.10.2",
-    "mupdf": "1.27.0"
+    "mupdf": "1.28.6"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
